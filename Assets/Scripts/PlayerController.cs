@@ -14,6 +14,8 @@ public class PlayerController : MonoBehaviour
     public float apexTime;
     public float velocity;
     private float jumpVelocity;
+
+    public float terminalSpeed;
     public enum FacingDirection
     {
         left, right
@@ -68,6 +70,11 @@ public class PlayerController : MonoBehaviour
         } else
         {
             velocity += gravity * Time.deltaTime;
+
+            if (velocity < terminalSpeed)
+            {
+                velocity = terminalSpeed;
+            }
         }
 
     }
