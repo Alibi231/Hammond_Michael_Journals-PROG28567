@@ -15,6 +15,9 @@ public class PlayerController : MonoBehaviour
     public float velocity;
     private float jumpVelocity;
 
+    public float coyoteTime;
+    private float currentCoyoteTime;
+
     public float terminalSpeed;
     public enum FacingDirection
     {
@@ -60,21 +63,28 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = new Vector2(playerInput.x * speed, velocity);
         IsWalking();
         facing = GetFacingDirection();
-        if (Keyboard.current.wKey.isPressed && IsGrounded())
+        if (Keyboard.current.wKey.isPressed && currentCoyoteTime > 0)
         {
             velocity = jumpVelocity;
             playerInput.y = 0f;
+            currentCoyoteTime = 0;
         } else if (IsGrounded())
         {
+            currentCoyoteTime = coyoteTime;
             velocity = 0f;
         } else
         {
-            velocity += gravity * Time.deltaTime;
-
-            if (velocity < terminalSpeed)
+            currentCoyoteTime -= Time.deltaTime;
+            if (currentCoyoteTime <= 0)
             {
-                velocity = terminalSpeed;
+                velocity += gravity * Time.deltaTime;
+
+                if (velocity < terminalSpeed)
+                {
+                    velocity = terminalSpeed;
+                }
             }
+            
         }
 
     }
