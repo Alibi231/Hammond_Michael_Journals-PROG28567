@@ -8,6 +8,12 @@ public class PlayerController : MonoBehaviour
     public Collider2D col;
     public Vector2 playerInput = new Vector2();
     public FacingDirection facing;
+
+    public float gravity;
+    public float apexHeight;
+    public float apexTime;
+    public float velocity;
+    private float jumpVelocity;
     public enum FacingDirection
     {
         left, right
@@ -15,6 +21,8 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
+        gravity = -2 * apexHeight / Mathf.Pow(apexTime, 2);
+        jumpVelocity = 2 * apexHeight / apexTime;
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
     }
@@ -33,6 +41,11 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.x = 0f;
         }
+
+        if (Keyboard.current.wKey.isPressed)
+        {
+            playerInput.y = 1f;
+        }
         // The input from the player needs to be determined and
         // then passed in the to the MovementUpdate which should
         // manage the actual movement of the character.
@@ -42,9 +55,21 @@ public class PlayerController : MonoBehaviour
 
     private void MovementUpdate(Vector2 playerInput)
     {
-        rb.linearVelocity = playerInput * speed;
+        rb.linearVelocity = new Vector2(playerInput.x * speed, velocity);
         IsWalking();
         facing = GetFacingDirection();
+        if (Keyboard.current.wKey.isPressed && IsGrounded())
+        {
+            velocity = jumpVelocity;
+            playerInput.y = 0f;
+        } else if (IsGrounded())
+        {
+            velocity = 0f;
+        } else
+        {
+            velocity += gravity * Time.deltaTime;
+        }
+
     }
 
     public bool IsWalking()
