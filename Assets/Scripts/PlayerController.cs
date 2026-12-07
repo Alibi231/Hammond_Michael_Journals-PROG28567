@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,6 +10,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 playerInput = new Vector2();
     public FacingDirection facing;
 
+    public float dashStrength = 1f;
     public float gravity;
     public float apexHeight;
     public float apexTime;
@@ -18,6 +20,7 @@ public class PlayerController : MonoBehaviour
     public float coyoteTime;
     private float currentCoyoteTime;
 
+    public bool canDash = true;
     public float terminalSpeed;
     public enum FacingDirection
     {
@@ -51,6 +54,11 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.y = 1f;
         }
+
+        if (Keyboard.current.qKey.isPressed)
+        {
+            Dash();
+        }
         // The input from the player needs to be determined and
         // then passed in the to the MovementUpdate which should
         // manage the actual movement of the character.
@@ -58,9 +66,39 @@ public class PlayerController : MonoBehaviour
         MovementUpdate(playerInput);
     }
 
+    private void Dash()
+    {
+        if (!canDash || IsGrounded())
+        {
+            return;
+        }
+        canDash = false;
+        if (facing == FacingDirection.right)
+        {
+            rb.linearVelocity = new Vector2(Vector2.right.x * dashStrength, velocity);
+        }
+        else if (facing == FacingDirection.left)
+        {
+            rb.linearVelocity = new Vector2(Vector2.left.x * dashStrength, velocity);
+        }
+    }
+
     private void MovementUpdate(Vector2 playerInput)
     {
-        rb.linearVelocity = new Vector2(playerInput.x * speed, velocity);
+        if (canDash)
+        {
+            rb.linearVelocity = new Vector2(playerInput.x * speed, velocity);
+            
+        } else
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, velocity);
+        }
+
+        if (IsGrounded())
+        {
+            canDash = true;
+        }
+
         IsWalking();
         facing = GetFacingDirection();
         if (Keyboard.current.wKey.isPressed && currentCoyoteTime > 0)
