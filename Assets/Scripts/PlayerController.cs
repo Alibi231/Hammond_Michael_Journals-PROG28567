@@ -17,6 +17,14 @@ public class PlayerController : MonoBehaviour
     public float velocity;
     private float jumpVelocity;
 
+    public float djGravity;
+    public float djApexHeight;
+    public float djApexTime;
+    public float djJumpVelocity;
+
+    public bool hasDoubleJump = true;
+
+
     public float coyoteTime;
     private float currentCoyoteTime;
 
@@ -33,6 +41,9 @@ public class PlayerController : MonoBehaviour
         jumpVelocity = 2 * apexHeight / apexTime;
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
+
+        djGravity = -2 * djApexHeight / Mathf.Pow(djApexTime, 2);
+        djJumpVelocity = 2 * djApexHeight / djApexTime;
     }
 
     void Update()
@@ -97,6 +108,7 @@ public class PlayerController : MonoBehaviour
         if (IsGrounded())
         {
             canDash = true;
+            hasDoubleJump = true;
         }
 
         IsWalking();
@@ -115,7 +127,20 @@ public class PlayerController : MonoBehaviour
             currentCoyoteTime -= Time.deltaTime;
             if (currentCoyoteTime <= 0)
             {
-                velocity += gravity * Time.deltaTime;
+                if (Keyboard.current.wKey.wasPressedThisFrame && hasDoubleJump)
+                {
+                    velocity = djJumpVelocity;
+                    hasDoubleJump = false;
+                }
+
+                if (hasDoubleJump)
+                {
+                    velocity += gravity * Time.deltaTime;
+                }
+                else
+                {
+                    velocity += djGravity * Time.deltaTime;
+                }
 
                 if (velocity < terminalSpeed)
                 {
