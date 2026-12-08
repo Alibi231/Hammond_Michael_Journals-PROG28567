@@ -96,6 +96,13 @@ public class PlayerController : MonoBehaviour
 
     private void MovementUpdate(Vector2 playerInput)
     {
+        
+        if (col.IsTouchingLayers(LayerMask.GetMask("Spring")))
+        {
+            velocity = 20;
+        }
+
+
         if (canDash)
         {
             rb.linearVelocity = new Vector2(playerInput.x * speed, velocity);
